@@ -16,13 +16,21 @@ CALL = (
 )
 
 
-def main() -> None:
-    call = CALL.strip()
-    # Gate: /output/entry.txt must be UTF-8 text of 1 to 300 characters,
-    # one or two sentences, and nothing but the call.
+def validate(call: str) -> None:
+    """Check the call meets the competition's brief before writing it."""
     assert "\n" not in call, "entry must be a single line"
     assert 1 <= len(call) <= 300, f"entry must be 1-300 chars, got {len(call)}"
     assert call.endswith("."), "entry must end with a period"
+    # A sharp call needs all three: a price target, a thesis driver,
+    # and a checkable invalidation level.
+    assert "$68-$70" in call, "entry must state tomorrow's price target"
+    assert "support" in call and "bounce" in call, "entry must state its thesis"
+    assert "below $63" in call, "entry must name its invalidation level"
+
+
+def main() -> None:
+    call = CALL.strip()
+    validate(call)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
